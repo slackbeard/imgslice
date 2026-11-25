@@ -43,43 +43,59 @@ export function Frame ({x, y, w, h, angle=0, selected, highlighted, onMouseDown,
 
     const makeResizeHandler = (resizeHandler) => {
         return makeDragHandler((sx, sy, onDragMove) => {
-            const [startX, startY] = viewToWorld(sx, sy, viewTransform);
+            const [worldX, worldY] = viewToWorld(sx, sy, viewTransform);
+            const [startX, startY] = [x, y];
+            const [localX, localY] = [worldX - x, worldY - y];
+            const [startW, startH] = [w, h];
 
-            const [localX, localY] = [startX - x, startY - y];
+            const cosa = Math.cos(angle * Math.PI / 180.0);
+            const sina = Math.sin(angle * Math.PI / 180.0);
+            let count = 0;
 
-            const wx = Math.cos(angle * Math.PI / 180.0);
-            const wy = Math.sin(angle * Math.PI / 180.0);
-
-            // project mouse click onto width axis:
-            const wAtDragStart = localX * wx + localY * wy;
-            const wOffset = Math.abs(wAtDragStart) - (w / 2);
-
-            const hx = Math.sin(angle * Math.PI / 180.0);
-            const hy = -Math.cos(angle * Math.PI / 180.0);
-
-            // project mouse click onto height axis:
-            const hAtDragStart = localX * hx + localY * hy;
-            const hOffset = Math.abs(hAtDragStart) - (h / 2);
-
+            const startU = localX * cosa + localY * sina;
+            const startV = localX * sina - localY * cosa;
             onDragMove((mx, my) => {
                 const [dragX, dragY] = viewToWorld(mx, my, viewTransform);
-                const dx = dragX - x;
-                const dy = dragY - y;
+                const [localX, localY] = [dragX - startX, dragY - startY];
 
-                const hNew = dx * hx + dy * hy;
+                const dragU = localX * cosa + localY * sina;
+                const dragV = localX * sina - localY * cosa;
 
-                const hFinal = (hAtDragStart > 0)? Math.max(hNew - hOffset, 0) * 2: Math.max(hOffset - hNew, 0) * 2;
+                const newW = (startU > 0)? Math.max(dragU + (startW / 2), 0): Math.min(dragU - (startW / 2), 0);
+                const newH = (startV > 0)? Math.max(dragV + (startH / 2), 0): Math.min(dragV - (startH / 2), 0);
 
-                const wNew = dx * wx + dy * wy;
+                const midX = ((startU > 0)? (newW - w): (newW + w)) / 2.0;
+                const midY = ((startV > 0)? (newH - h): (newH + h)) / 2.0;
 
-                const wFinal = (wAtDragStart > 0)? Math.max(wNew - wOffset, 0) * 2: Math.max(wOffset - wNew, 0) * 2;
-
-                resizeHandler(wFinal, hFinal)
+                if (count++ > 20) {
+                    // debugger;
+                    count=0;
+                }
+                resizeHandler(Math.abs(newW), Math.abs(newH), midX * cosa, midX * sina, midY * sina, -midY * cosa);
 
             });
 
         });
     };
+
+    const handleCornerResize = makeResizeHandler((newW, newH, ux, uy, vx, vy) => {
+        const newX = x + ux + vx;
+        const newY = y + uy + vy;
+        onTransform(newX, newY, newW, newH, angle);
+    });
+
+    const handleHeightResize = makeResizeHandler((newW, newH, ux, uy, vx, vy) => {
+        const newX = x + vx;
+        const newY = y + vy;
+        onTransform(newX, newY, w, newH, angle);
+    });
+
+    const handleWidthResize = makeResizeHandler((newW, newH, ux, uy, vx, vy) => {
+        const newX = x + ux;
+        const newY = y + uy;
+        onTransform(newX, newY, newW, h, angle);
+    });
+
 
     const handleRotateAroundPivot = (pivotX, pivotY) => {
         return makeDragHandler((sx, sy, onDragMove) => {
@@ -119,15 +135,6 @@ export function Frame ({x, y, w, h, angle=0, selected, highlighted, onMouseDown,
             });
         });
     };
-
-
-    const handleHeightResize = makeResizeHandler((newW, newH) => {
-        onTransform(x, y, w, newH, angle);
-    });
-
-    const handleWidthResize = makeResizeHandler((newW, newH) => {
-        onTransform(x, y, newW, h, angle);
-    });
 
     const handleMove = makeDragHandler((sx, sy, onDragMove) => {
         const [startX, startY] = viewToWorld(sx, sy, viewTransform);
@@ -174,10 +181,11 @@ export function Frame ({x, y, w, h, angle=0, selected, highlighted, onMouseDown,
             <rect className={styles.frame} x={-viewW/2 + viewW/4} y={viewH/2-3} width={viewW/2} height={6} onMouseDown={handleHeightResize}/> 
             <rect className={styles.frame} x={-viewW/2 - 3} y={-viewH/2+viewH/4} width={6} height={viewH/2} onMouseDown={handleWidthResize}/> 
             <rect className={styles.frame} x={viewW/2 - 3} y={-viewH/2+viewH/4} width={6} height={viewH/2} onMouseDown={handleWidthResize}/> 
-            <path d={`M ${-viewW/2}, ${-viewH/2 + 15} l 0,-15 l 15,0`} strokeWidth="6px"/>
-            <path d={`M ${-viewW/2}, ${viewH/2 - 15} l 0,15 l 15,0`} strokeWidth="6px"/>
-            <path d={`M ${viewW/2}, ${-viewH/2 + 15} l 0,-15 l -15,0`} strokeWidth="6px"/>
-            <path d={`M ${viewW/2}, ${viewH/2 - 15} l 0,15 l -15,0`} strokeWidth="6px"/>
+
+            <path d={`M ${-viewW/2}, ${-viewH/2 + 15} l 0,-15 l 15,0`} strokeWidth="6px" onMouseDown={handleCornerResize}/>
+            <path d={`M ${-viewW/2}, ${viewH/2 - 15} l 0,15 l 15,0`} strokeWidth="6px" onMouseDown={handleCornerResize}/>
+            <path d={`M ${viewW/2}, ${-viewH/2 + 15} l 0,-15 l -15,0`} strokeWidth="6px" onMouseDown={handleCornerResize}/>
+            <path d={`M ${viewW/2}, ${viewH/2 - 15} l 0,15 l -15,0`} strokeWidth="6px" onMouseDown={handleCornerResize}/>
 
             <circle
                 cx={0}
