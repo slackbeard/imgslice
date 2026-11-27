@@ -1,7 +1,7 @@
-import { useContext } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import styles from './Frame.module.css';
-import { ViewTransformContext, ActionStateContext, viewToWorld, worldToView } from './Contexts';
-import { makeDragHandler } from './drag';
+import { ViewTransformContext, CursorStateContext, viewToWorld, worldToView } from './Contexts';
+import { handleDrag } from './drag';
 
 export function CornerHandle({x, y, r=5, angle=0, onMouseDown}) {
     return <>
@@ -22,27 +22,56 @@ export function CornerHandle({x, y, r=5, angle=0, onMouseDown}) {
         <path
             transform={`rotate(${angle})`}
             d={`
-            M ${-r} ${-r} A ${r} ${r} 0 0 0 ${r} ${r}
+            M ${-r} ${0} A ${r} ${r} 0 0 0 ${0} ${r}
             `}
             fill="none"
-            strokeWidth={5}
+            strokeWidth={6}
             markerEnd="url(#arrow)"
             markerStart="url(#arrow)"
             onMouseDown={onMouseDown}
-            style={{ cursor: 'url("/muid_rotate.svg") 12 12, auto'}}
             />
 
     </g>
     </>
 }
 
+const MOVING_ICON = "/cursors/moving.svg";
+const ROTATING_ICON = "/cursors/rotating.svg";
+const RESIZING_ICON = "/cursors/resizing.svg";
+
 export function Frame ({x, y, w, h, angle=0, selected, highlighted, onMouseDown, onTransform}) {
 
     const viewTransform = useContext(ViewTransformContext);
-    const { actionState, setActionState } = useContext(ActionStateContext);
+    const { setCursorAngle, setCursorIcon } = useContext(CursorStateContext);
+    const [isDragging, setIsDragging] = useState(false);
+
+    const [hoverCursor, setHoverCursor] = useState();
+    const [dragCursor, setDragCursor] = useState();
+
+    useEffect(() => {
+        if (isDragging) {
+            setCursorIcon(dragCursor);
+        } else {
+            setCursorIcon(hoverCursor);
+        }
+    });
+
+    const makeDragHandler = (onDragStart) => {
+        return (e) => {
+            setIsDragging(true);
+            onDragStart(e.nativeEvent.offsetX, e.nativeEvent.offsetY, (onDragMove, onDragEnd) => {
+                handleDrag(onDragMove,
+                (mx, my) => {
+                    setIsDragging(false);
+                    onDragEnd(mx, my);
+                });
+            });
+        }
+    }
 
     const makeResizeHandler = (resizeHandler) => {
-        return makeDragHandler((sx, sy, onDragMove) => {
+        return makeDragHandler((sx, sy, onDrag) => {
+            setDragCursor(RESIZING_ICON);
             const [worldX, worldY] = viewToWorld(sx, sy, viewTransform);
             const [startX, startY] = [x, y];
             const [localX, localY] = [worldX - x, worldY - y];
@@ -50,11 +79,10 @@ export function Frame ({x, y, w, h, angle=0, selected, highlighted, onMouseDown,
 
             const cosa = Math.cos(angle * Math.PI / 180.0);
             const sina = Math.sin(angle * Math.PI / 180.0);
-            let count = 0;
 
             const startU = localX * cosa + localY * sina;
             const startV = localX * sina - localY * cosa;
-            onDragMove((mx, my) => {
+            onDrag((mx, my) => {
                 const [dragX, dragY] = viewToWorld(mx, my, viewTransform);
                 const [localX, localY] = [dragX - startX, dragY - startY];
 
@@ -67,14 +95,12 @@ export function Frame ({x, y, w, h, angle=0, selected, highlighted, onMouseDown,
                 const midX = ((startU > 0)? (newW - w): (newW + w)) / 2.0;
                 const midY = ((startV > 0)? (newH - h): (newH + h)) / 2.0;
 
-                if (count++ > 20) {
-                    // debugger;
-                    count=0;
-                }
                 resizeHandler(Math.abs(newW), Math.abs(newH), midX * cosa, midX * sina, midY * sina, -midY * cosa);
 
+            },
+            () => {
+                setDragCursor(null);
             });
-
         });
     };
 
@@ -98,10 +124,11 @@ export function Frame ({x, y, w, h, angle=0, selected, highlighted, onMouseDown,
 
 
     const handleRotateAroundPivot = (pivotX, pivotY) => {
-        return makeDragHandler((sx, sy, onDragMove) => {
+        return makeDragHandler((sx, sy, onDrag) => {
+            setDragCursor(ROTATING_ICON);
+            setCursorAngle(angle);
+            
             const [startX, startY] = viewToWorld(sx, sy, viewTransform);
-            setActionState("rotating");
-
             const rads = angle * Math.PI / 180;
             const cornerX = pivotX * Math.cos(rads) - pivotY * Math.sin(rads) + x;
             const cornerY = pivotY * Math.cos(rads) + pivotX * Math.sin(rads) + y;
@@ -116,8 +143,7 @@ export function Frame ({x, y, w, h, angle=0, selected, highlighted, onMouseDown,
 
             const angleAtDragStart = angle;
 
-
-            onDragMove((mx, my) => {
+            onDrag((mx, my) => {
                 const [dragX, dragY] = viewToWorld(mx, my, viewTransform);
 
                 const [dx, dy] = [dragX - cornerX , dragY - cornerY];
@@ -126,27 +152,34 @@ export function Frame ({x, y, w, h, angle=0, selected, highlighted, onMouseDown,
                 const adj = dx * ux + dy * uy;
                 const diffAngle = Math.atan2(opp, adj);
                 const newAngle = angleAtDragStart + (diffAngle * 180 / Math.PI);
+                setCursorAngle(newAngle);
 
                 const [xToPivot, yToPivot] = [x - cornerX, y - cornerY];
                 const diffX = xToPivot * Math.cos(diffAngle) - yToPivot * Math.sin(diffAngle);
                 const diffY = yToPivot * Math.cos(diffAngle) + xToPivot * Math.sin(diffAngle);
                 onTransform(cornerX + diffX, cornerY + diffY, w, h, newAngle);
 
+            },
+            () => {
+                setDragCursor(null);
             });
         });
     };
 
-    const handleMove = makeDragHandler((sx, sy, onDragMove) => {
+    const handleMove = makeDragHandler((sx, sy, onDrag) => {
+        setDragCursor(MOVING_ICON);
+        setCursorAngle(0.0);
         const [startX, startY] = viewToWorld(sx, sy, viewTransform);
 
-        setActionState("moving");
-
-        onDragMove((mx, my) => {
+        onDrag((mx, my) => {
             const [dragX, dragY] = viewToWorld(mx, my, viewTransform);
             const deltaX = dragX - startX;
             const deltaY = dragY - startY;
 
             onTransform(x + deltaX, y + deltaY, w, h, angle);
+        },
+        () => {
+            setDragCursor(null);
         });
     });
 
@@ -155,7 +188,6 @@ export function Frame ({x, y, w, h, angle=0, selected, highlighted, onMouseDown,
         onMouseDown(e);
     }
     const [centerX, centerY] = worldToView(x, y, viewTransform);
-    // const [cornerX, cornerY] = worldToView(x - (w / 2),  y - (h / 2), viewTransform);
     const viewW = w * viewTransform.scale;
     const viewH = h * viewTransform.scale;
 
@@ -168,25 +200,56 @@ export function Frame ({x, y, w, h, angle=0, selected, highlighted, onMouseDown,
             y={-viewH/2}
             width={viewW}
             height={viewH}
+            onMouseEnter={() => {
+                setHoverCursor(MOVING_ICON);
+                setCursorAngle(0.0);
+            }}
+            onMouseLeave={() => setHoverCursor(null)}
             onMouseDown={handleMouseDown}
-            style={{cursor: selected?'url("/drag_pan.svg") 12 12, auto': 'auto'}}
             /> 
         { selected && <>
-            <CornerHandle x={-viewW/2} y={viewH/2} r="10" angle={0} onMouseDown={handleRotateAroundPivot(w/2,-h/2)}/>
-            <CornerHandle x={-viewW/2} y={-viewH/2} r="10" angle={90} onMouseDown={handleRotateAroundPivot(w/2,h/2)}/>
-            <CornerHandle x={viewW/2} y={-viewH/2} r="10" angle={180} onMouseDown={handleRotateAroundPivot(-w/2,h/2)}/>
-            <CornerHandle x={viewW/2} y={viewH/2} r="10" angle={270} onMouseDown={handleRotateAroundPivot(-w/2,-h/2)}/>
 
-            <rect className={styles.frame} x={-viewW/2 + viewW/4} y={-viewH/2-3} width={viewW/2} height={6} onMouseDown={handleHeightResize}/> 
-            <rect className={styles.frame} x={-viewW/2 + viewW/4} y={viewH/2-3} width={viewW/2} height={6} onMouseDown={handleHeightResize}/> 
-            <rect className={styles.frame} x={-viewW/2 - 3} y={-viewH/2+viewH/4} width={6} height={viewH/2} onMouseDown={handleWidthResize}/> 
-            <rect className={styles.frame} x={viewW/2 - 3} y={-viewH/2+viewH/4} width={6} height={viewH/2} onMouseDown={handleWidthResize}/> 
+            <g onMouseEnter={() => {
+                setHoverCursor(ROTATING_ICON);
+                setCursorAngle(angle);
+            }}
+            onMouseLeave={() => {
+                setHoverCursor(null);
+            }}>
+                <CornerHandle x={-viewW/2} y={viewH/2} r="20" angle={0} onMouseDown={handleRotateAroundPivot(w/2,-h/2)}/>
+                <CornerHandle x={-viewW/2} y={-viewH/2} r="20" angle={90} onMouseDown={handleRotateAroundPivot(w/2,h/2)}/>
+                <CornerHandle x={viewW/2} y={-viewH/2} r="20" angle={180} onMouseDown={handleRotateAroundPivot(-w/2,h/2)}/>
+                <CornerHandle x={viewW/2} y={viewH/2} r="20" angle={270} onMouseDown={handleRotateAroundPivot(-w/2,-h/2)}/>
+            </g>
 
-            <path d={`M ${-viewW/2}, ${-viewH/2 + 15} l 0,-15 l 15,0`} strokeWidth="6px" onMouseDown={handleCornerResize}/>
-            <path d={`M ${-viewW/2}, ${viewH/2 - 15} l 0,15 l 15,0`} strokeWidth="6px" onMouseDown={handleCornerResize}/>
-            <path d={`M ${viewW/2}, ${-viewH/2 + 15} l 0,-15 l -15,0`} strokeWidth="6px" onMouseDown={handleCornerResize}/>
-            <path d={`M ${viewW/2}, ${viewH/2 - 15} l 0,15 l -15,0`} strokeWidth="6px" onMouseDown={handleCornerResize}/>
+            <g 
+            onMouseEnter={() => {
+                setHoverCursor(RESIZING_ICON);
+                setCursorAngle(angle);
+            }} 
+            onMouseLeave={() => {
+                setHoverCursor(null);
+            }}>
+                <g className={styles.frame} onMouseDown={handleHeightResize} onMouseEnter={() => setCursorAngle(angle + 90)}>
+                    <rect x={-viewW/2 + viewW/4} y={-viewH/2-3} width={viewW/2} height={6}/> 
+                    <rect x={-viewW/2 + viewW/4} y={viewH/2-3} width={viewW/2} height={6}/> 
+                </g>
+                <g className={styles.frame} onMouseDown={handleWidthResize} onMouseEnter={() => setCursorAngle(angle)}>
+                    <rect x={-viewW/2 - 3} y={-viewH/2+viewH/4} width={6} height={viewH/2}/> 
+                    <rect x={viewW/2 - 3} y={-viewH/2+viewH/4} width={6} height={viewH/2}/> 
+                </g>
 
+                <g strokeWidth="6px" onMouseDown={handleCornerResize}>
+                    <g onMouseEnter={() => setCursorAngle(angle + 45)}>
+                        <path d={`M ${-viewW/2}, ${-viewH/2 + 15} l 0,-15 l 15,0`}/>
+                        <path d={`M ${viewW/2}, ${viewH/2 - 15} l 0,15 l -15,0`}/>
+                    </g>
+                    <g onMouseEnter={() => setCursorAngle(angle - 45)}>
+                        <path d={`M ${viewW/2}, ${-viewH/2 + 15} l 0,-15 l -15,0`}/>
+                        <path d={`M ${-viewW/2}, ${viewH/2 - 15} l 0,15 l 15,0`}/>
+                    </g>
+                </g>
+            </g>
             <circle
                 cx={0}
                 cy={0}
@@ -198,7 +261,11 @@ export function Frame ({x, y, w, h, angle=0, selected, highlighted, onMouseDown,
                 strokeDashoffset={1}
                 strokeDasharray="2 1 2 1 2 1 2 1"
                 onMouseDown={handleRotateAroundPivot(0,0)}
-                style={{cursor: 'url("/muid_rotate.svg") 12 12, auto'}}
+                onMouseEnter={() => {
+                    setHoverCursor(ROTATING_ICON);
+                    setCursorAngle(angle);
+                }}
+                onMouseLeave={() => setHoverCursor(null)}
                 />
         </>}
 

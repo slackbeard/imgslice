@@ -144,6 +144,7 @@ export default function App() {
             <ListSubheader>Crops</ListSubheader>
             {boxesById.map(b => 
                 <Thumbnail
+                    key={b.id}
                     imgSrc="/real_scan1.jpg"
                     selected={selectedId == b.id}
                     onSelect={() => selectBox(b.id)}
