@@ -63,13 +63,16 @@ export function Editor ({width, height, imgUrl, crops=[], onCropTransform, onEnd
     const handleMouseWheel = (e) => {
         e.preventDefault();
 
-        const deltaScale = e.deltaY > 0? -.1: .1;
+        const ZOOM_SPEED = .1 * viewTransform.scale;
+        const deltaScale = e.deltaY > 0? -ZOOM_SPEED : ZOOM_SPEED;
         let newScale = viewTransform.scale + deltaScale;
 
         if (newScale <= .1) {
             newScale = .1;
         }
-        setViewTransform({...viewTransform, scale: newScale});
+        const newX = e.offsetX / newScale - (e.offsetX / viewTransform.scale - viewTransform.x);
+        const newY = e.offsetY / newScale - (e.offsetY / viewTransform.scale - viewTransform.y);
+        setViewTransform({x: newX, y: newY, scale: newScale});
     };
 
     const handleMouseMove = (e) => {
