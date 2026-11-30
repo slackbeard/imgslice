@@ -6,12 +6,11 @@ export function handleDrag(onDragMove, onDragEnd, button=0) {
         e.preventDefault();
         window.removeEventListener('mousemove', dragHandler);
         window.removeEventListener('mouseup', dragEndHandler);
+        window.removeEventListener('mouseleave', dragEndHandler);
         if (onDragEnd) onDragEnd(e.offsetX, e.offsetY);
     }
     const dragHandler = (e) => {
         if (!(e.buttons & (1 << button))) {
-            window.removeEventListener('mousemove', dragHandler);
-            window.removeEventListener('mouseup', dragEndHandler);
             return;
         }
         e.preventDefault();
@@ -19,4 +18,5 @@ export function handleDrag(onDragMove, onDragEnd, button=0) {
     }
     window.addEventListener('mousemove', dragHandler);
     window.addEventListener('mouseup', dragEndHandler);
+    window.addEventListener('mouseleave', dragEndHandler);
 }
