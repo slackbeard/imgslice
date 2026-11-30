@@ -3,6 +3,10 @@ import styles from './Frame.module.css';
 import { ViewTransformContext, CursorStateContext, viewToWorld, worldToView } from './Contexts';
 import { handleDrag } from './drag';
 
+const MOVING_ICON = "/cursors/moving.svg";
+const ROTATING_ICON = "/cursors/rotating.svg";
+const RESIZING_ICON = "/cursors/resizing.svg";
+
 export function CornerHandle({x, y, r=5, angle=0, onMouseDown}) {
     return <>
     <g transform={`translate(${x} ${y})`}>
@@ -35,11 +39,7 @@ export function CornerHandle({x, y, r=5, angle=0, onMouseDown}) {
     </>
 }
 
-const MOVING_ICON = "/cursors/moving.svg";
-const ROTATING_ICON = "/cursors/rotating.svg";
-const RESIZING_ICON = "/cursors/resizing.svg";
-
-export function Frame ({x, y, w, h, angle=0, selected, highlighted, onMouseDown, onTransform}) {
+export function Frame ({x, y, w, h, angle=0, selected, highlighted, onSelect, onTransform, onEndTransform}) {
 
     const viewTransform = useContext(ViewTransformContext);
     const { setCursorAngle, setCursorIcon } = useContext(CursorStateContext);
@@ -63,6 +63,7 @@ export function Frame ({x, y, w, h, angle=0, selected, highlighted, onMouseDown,
                 handleDrag(onDragMove,
                 (mx, my) => {
                     setIsDragging(false);
+                    onEndTransform && onEndTransform();
                     onDragEnd(mx, my);
                 });
             });
@@ -185,7 +186,7 @@ export function Frame ({x, y, w, h, angle=0, selected, highlighted, onMouseDown,
 
     const handleMouseDown = (e) => {
         handleMove(e);
-        onMouseDown(e);
+        onSelect(e);
     }
     const [centerX, centerY] = worldToView(x, y, viewTransform);
     const viewW = w * viewTransform.scale;

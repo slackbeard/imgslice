@@ -14,6 +14,7 @@ import { useRef, useState, useEffect } from 'react';
 import { createSegmenter } from './segmenter.js';
 
 import { ViewTransformContext, SelectionContext } from './Contexts';
+import { Crop } from './crop.js';
 
 const EDITOR_WIDTH=768;
 const EDITOR_HEIGHT=1024;
@@ -22,8 +23,12 @@ export default function App() {
 
     const debugCanvasRef = useRef();
     const [model, setModel] = useState();
+    const [sourceImg, setSourceImg] = useState();
     const [imgUrl, setImgUrl] = useState("");
-    const [boxes, setBoxes] = useState([]);
+    const [crops, setCrops] = useState([]);
+
+    const [previewCrops, setPreviewCrops] = useState([]);
+
     const [selectedId, setSelectedId] = useState(-1);
     const [viewTransform, setViewTransform] = useState({x: 0, y: 0, scale: 1});
 
@@ -33,67 +38,73 @@ export default function App() {
             console.log(`loading file ${file}`);
 
             const img = await window.createImageBitmap(file);
+            setSourceImg(img);
             setImgUrl(URL.createObjectURL(file));
 
+        })();
+    };
+
+    const updatePreviews = (c) => {
+        const newCrops = c.map(c => new Crop(c.box, c.id, c.highlighted));
+        newCrops.sort((a, b) => a.id - b.id);
+        setPreviewCrops(newCrops);
+    };
+
+    useEffect(() => {
+        (async () => {
             if (model && debugCanvasRef.current) {
-                const newBoxes = await model.handlePredict(img, debugCanvasRef.current);
-                let nextId = 0;
-                setBoxes(newBoxes.map(b => {
-                    return {
-                        box: b,
-                        id: nextId++,
-                        highlighted: false,
-                    }
-                }));
-                if (img.width > EDITOR_WIDTH) {
+                const boxes = await model.predict(sourceImg, debugCanvasRef.current);
+                const newCrops = boxes.map(b =>  new Crop(b));
+                setCrops(newCrops);
+                updatePreviews(newCrops);
+
+                if (sourceImg.width > EDITOR_WIDTH) {
                     setViewTransform({
                         x: 0,
                         y: 0,
-                        scale: EDITOR_WIDTH / img.width
+                        scale: EDITOR_WIDTH / sourceImg.width
                     })
                 }
             }
         })();
-    };
 
+    }, [sourceImg]);
 
     useEffect(() => {
 
         (async () => {
             console.log(`Loading model...`);
             setModel(await createSegmenter());
-
-            setBoxes([
-                {
-                    id: 0,
-                    box: new Box(300, 400, 90, 20, 10),
-                    highlighted:false,
-                },
-                {
-                    id: 1,
-                    box: new Box(350, 400, 90, 20, 20),
-                    highlighted:false,
-                },
-            ]);
+            const newCrops = [
+                new Crop(new Box(300, 400, 90, 20, 10)),
+                new Crop(new Box(350, 400, 90, 20, 20)),
+            ];
+            setCrops(newCrops);
+            updatePreviews(newCrops);
         })();
 
     }, []);
 
+
     const handleTransform = (x, y, w, h, angle, id) => {
-        setBoxes(boxes.map((b) => {
-            if (b.id == id) {
-                b.box.x = x;
-                b.box.y = y;
-                b.box.w = w;
-                b.box.h = h;
-                b.box.angle = angle;
+        setCrops(crops.map((c) => {
+            if (c.id == id) {
+                c.box.x = x;
+                c.box.y = y;
+                c.box.w = w;
+                c.box.h = h;
+                c.box.angle = angle;
             }
-            return b;
+            return c;
         }));
     }
 
+    const handleEndTransform = (id) => {
+        updatePreviews(crops);
+    }
+
     const handleMouseEnter = (id) => {
-        setBoxes(boxes.map((b) => {
+        setCrops(crops.map((b) => {
             if (b.id == id) {
                 b.highlighted = true;
             }
@@ -101,7 +112,7 @@ export default function App() {
         }));
     }
     const handleMouseLeave = (id) => {
-        setBoxes(boxes.map((b) => {
+        setCrops(crops.map((b) => {
             if (b.id == id) {
                 b.highlighted = false;
             }
@@ -109,24 +120,21 @@ export default function App() {
         }));
     }
 
-    const selectBox = (id) => {
+    const selectCrop = (id) => {
         setSelectedId(id);
 
-        // bump the box to the top of the stack:
-        const selectedIndex = boxes.findIndex(b => b.id == id);
+        // bump the crop to the top of the stack:
+        const selectedIndex = crops.findIndex(b => b.id == id);
         if (selectedIndex == -1) return;
 
-        const selectedBox = boxes[selectedIndex];
-        const newBoxes = boxes;
-        newBoxes.splice(selectedIndex, 1);
-        newBoxes.push(selectedBox);
+        const selectedCrop = crops[selectedIndex];
+        const newCrops = crops;
+        newCrops.splice(selectedIndex, 1);
+        newCrops.push(selectedCrop);
 
-        setBoxes(newBoxes);
+        setCrops(newCrops);
 
     }
-
-    const boxesById = [...boxes];
-    boxesById.sort((b1, b2) => b1.id - b2.id);
 
     return <Paper elevation={3}>
       <CropToolbar onLoadFile={handleLoadFile}/>
@@ -134,22 +142,23 @@ export default function App() {
 
       <Stack direction="row" sx={{backgroundColor: "#f0f0f0"}}>
         <ViewTransformContext value={{viewTransform, setViewTransform}} >
-            <SelectionContext value={{selectedId: selectedId, setSelectedId: selectBox}} >
-                <Editor width={EDITOR_WIDTH} height={EDITOR_HEIGHT} imgUrl={imgUrl} crops={boxes} onBoxTransform={handleTransform} /> 
+            <SelectionContext value={{selectedId: selectedId, setSelectedId: selectCrop}} >
+                <Editor width={EDITOR_WIDTH} height={EDITOR_HEIGHT} imgUrl={imgUrl} crops={crops} onCropTransform={handleTransform} onEndTransform={handleEndTransform}/> 
             </SelectionContext>
         </ViewTransformContext>
 
         <Paper square elevation={3} sx={{width:"100%"}}>
            <List component="nav">
             <ListSubheader>Crops</ListSubheader>
-            {boxesById.map(b => 
+            {previewCrops.map(c => 
                 <Thumbnail
-                    key={b.id}
-                    imgSrc="/real_scan1.jpg"
-                    selected={selectedId == b.id}
-                    onSelect={() => selectBox(b.id)}
-                    onHighlight={() => handleMouseEnter(b.id)}
-                    onUnhighlight={() => handleMouseLeave(b.id)}
+                    key={c.id}
+                    crop={c}
+                    sourceImg={sourceImg}
+                    selected={selectedId == c.id}
+                    onSelect={() => selectCrop(c.id)}
+                    onHighlight={() => handleMouseEnter(c.id)}
+                    onUnhighlight={() => handleMouseLeave(c.id)}
                     />
             )}
           </List>

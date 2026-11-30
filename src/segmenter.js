@@ -18,7 +18,7 @@ export class Segmenter {
         return [this.model.input.shape[2], this.model.input.shape[1]];
     }
 
-    async handlePredict(img, debugCanvas) {
+    async predict(img, debugCanvas) {
         const debugCtx = debugCanvas?.getContext("2d");
 
         const [inputWidth, inputHeight] = this.getOutputSize();

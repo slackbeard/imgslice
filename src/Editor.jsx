@@ -9,7 +9,7 @@ import { ViewTransformContext, CursorStateContext, SelectionContext, viewToWorld
 import { handleDrag } from './drag';
 
 
-export function Editor ({width, height, imgUrl, crops=[], onBoxTransform }) {
+export function Editor ({width, height, imgUrl, crops=[], onCropTransform, onEndTransform }) {
 
     const paperRef = useRef();
     const [cursorIcon, setCursorIcon] = useState("");
@@ -116,8 +116,9 @@ export function Editor ({width, height, imgUrl, crops=[], onBoxTransform }) {
                             angle={b.box.angle}
                             selected={selectedId == b.id}
                             highlighted={b.highlighted}
-                            onMouseDown={() => setSelectedId(b.id)}
-                            onTransform={(newX, newY, newW, newH, newAngle) => onBoxTransform(newX, newY, newW, newH, newAngle, b.id)}
+                            onSelect={() => setSelectedId(b.id)}
+                            onTransform={(newX, newY, newW, newH, newAngle) => onCropTransform(newX, newY, newW, newH, newAngle, b.id)}
+                            onEndTransform={() => onEndTransform(b.id)}
                             />)}
                 </ViewTransformContext>
                 {(cursorIcon) && <image

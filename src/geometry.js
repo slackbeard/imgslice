@@ -19,22 +19,4 @@ export class Box {
         this.angle = angle;
     }
 
-    pointInBox(x, y) {
-        const rads = this.angle * Math.PI / 180;
-        const ux = Math.cos(rads);
-        const uy = Math.sin(rads);
-
-        const dx = x - this.x;
-        const dy = y - this.y;
-
-        const proj_x = dx * ux + dy * uy;
-        const proj_y = dx * -uy + dy * ux;
-
-        const w2 = this.w / 2;
-        const h2 = this.h / 2;
-        return ((proj_x > -w2)
-            && (proj_x < w2)
-            && (proj_y > -h2)
-            && (proj_y < h2));
-    }
 }
