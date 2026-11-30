@@ -56,8 +56,11 @@ export function Frame ({x, y, w, h, angle=0, selected, highlighted, onSelect, on
         }
     });
 
-    const makeDragHandler = (onDragStart) => {
+    const makeDragHandler = (onDragStart, button=0) => {
         return (e) => {
+            if (!(e.buttons & (1 << button))) {
+                return;
+            }
             setIsDragging(true);
             onDragStart(e.nativeEvent.offsetX, e.nativeEvent.offsetY, (onDragMove, onDragEnd) => {
                 handleDrag(onDragMove,
