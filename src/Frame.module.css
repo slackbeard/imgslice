@@ -4,16 +4,26 @@
     stroke-width: 3px;
 }
 .selected {
-    stroke: #999;
+    stroke: #6d6d6d;
 }
 
 .frame:hover, .highlighted {
-    fill: #50607020;
+    fill: #ffc40040;
 }
 
-.frame.selected{
-    fill: #50607020;
-}
 .frame.selected:hover {
-    fill: #50607020;
+    fill: #ffc40018;
+    }
+    
+    .control {
+        stroke-width: 6px;
+    }
+    
+    .control:hover {
+        stroke: #e4c05d;
+    }
+    
+    .corner:hover {
+        marker-end: url(#arrow-hover);
+        marker-start: url(#arrow-hover);
 }

@@ -9,7 +9,7 @@ const RESIZING_ICON = "/cursors/resizing.svg";
 
 export function CornerHandle({x, y, r=5, angle=0, onMouseDown}) {
     return <>
-    <g transform={`translate(${x} ${y})`}>
+    <g transform={`translate(${x} ${y})`} className={styles.control}>
         <marker
         id="arrow"
         viewBox="0 -15 15 30"
@@ -23,7 +23,22 @@ export function CornerHandle({x, y, r=5, angle=0, onMouseDown}) {
             <path d="M 0 10 L 10 0 L 0 -10" strokeWidth={6} />
         </marker>
 
+        <marker
+        id="arrow-hover"
+        stroke="#e4c05d"
+        viewBox="0 -15 15 30"
+        markerUnits="strokeWidth"
+        markerWidth={4}
+        markerHeight={4}
+        fill="none"
+        refX={6}
+        refY={0}
+        orient="auto-start-reverse">
+            <path d="M 0 10 L 10 0 L 0 -10" strokeWidth={6} />
+        </marker>
+
         <path
+            className={`${styles.control} ${styles.corner}`}
             transform={`rotate(${angle})`}
             d={`
             M ${-r} ${0} A ${r} ${r} 0 0 0 ${0} ${r}
@@ -235,22 +250,22 @@ export function Frame ({x, y, w, h, angle=0, selected, highlighted, onSelect, on
                 setHoverCursor(null);
             }}>
                 <g className={styles.frame} onMouseDown={handleHeightResize} onMouseEnter={() => setCursorAngle(angle + 90)}>
-                    <rect x={-viewW/2 + viewW/4} y={-viewH/2-3} width={viewW/2} height={6}/> 
-                    <rect x={-viewW/2 + viewW/4} y={viewH/2-3} width={viewW/2} height={6}/> 
+                    <path className={styles.control} d={`M ${-viewW/2 + viewW/4}, ${-viewH/2} l ${viewW/2},0`}/>
+                    <path className={styles.control} d={`M ${-viewW/2 + viewW/4}, ${viewH/2} l ${viewW/2},0`}/>
                 </g>
                 <g className={styles.frame} onMouseDown={handleWidthResize} onMouseEnter={() => setCursorAngle(angle)}>
-                    <rect x={-viewW/2 - 3} y={-viewH/2+viewH/4} width={6} height={viewH/2}/> 
-                    <rect x={viewW/2 - 3} y={-viewH/2+viewH/4} width={6} height={viewH/2}/> 
+                    <path className={styles.control} d={`M ${-viewW/2}, ${-viewH/2 + viewH/4} l 0,${viewH/2}`}/>
+                    <path className={styles.control} d={`M ${viewW/2}, ${-viewH/2 + viewH/4} l 0,${viewH/2}`}/>
                 </g>
 
                 <g strokeWidth="6px" onMouseDown={handleCornerResize}>
                     <g onMouseEnter={() => setCursorAngle(angle + 45)}>
-                        <path d={`M ${-viewW/2}, ${-viewH/2 + 15} l 0,-15 l 15,0`}/>
-                        <path d={`M ${viewW/2}, ${viewH/2 - 15} l 0,15 l -15,0`}/>
+                        <path className={styles.control} d={`M ${-viewW/2}, ${-viewH/2 + 15} l 0,-15 l 15,0`}/>
+                        <path className={styles.control} d={`M ${viewW/2}, ${viewH/2 - 15} l 0,15 l -15,0`}/>
                     </g>
                     <g onMouseEnter={() => setCursorAngle(angle - 45)}>
-                        <path d={`M ${viewW/2}, ${-viewH/2 + 15} l 0,-15 l -15,0`}/>
-                        <path d={`M ${-viewW/2}, ${viewH/2 - 15} l 0,15 l 15,0`}/>
+                        <path className={styles.control} d={`M ${viewW/2}, ${-viewH/2 + 15} l 0,-15 l -15,0`}/>
+                        <path className={styles.control} d={`M ${-viewW/2}, ${viewH/2 - 15} l 0,15 l 15,0`}/>
                     </g>
                 </g>
             </g>
@@ -258,6 +273,7 @@ export function Frame ({x, y, w, h, angle=0, selected, highlighted, onSelect, on
                 cx={0}
                 cy={0}
                 r={30}
+                className={styles.control}
                 stroke="#999"
                 strokeWidth="8px"
                 fill="none"
