@@ -5,7 +5,7 @@ import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import RemoveCircleIcon from '@mui/icons-material/RemoveCircle';
 import { useEffect, useState } from 'react';
 
-export function Thumbnail({crop, sourceImg, width=120, height=80, selected, onSelect, onHighlight, onUnhighlight}) {
+export function Thumbnail({crop, sourceImg, width=120, height=80, selected, onSelect, onHighlight, onUnhighlight, onDelete}) {
     const [previewImg, setPreviewImg] = useState();
 
     useEffect(() => {
@@ -56,7 +56,7 @@ export function Thumbnail({crop, sourceImg, width=120, height=80, selected, onSe
                 </IconButton>
             </Tooltip>
             <Tooltip title="Remove">
-              <IconButton aria-label="Remove" color="primary">
+              <IconButton aria-label="Remove" color="primary" onClick={onDelete}>
                   <RemoveCircleIcon />
               </IconButton>
             </Tooltip>

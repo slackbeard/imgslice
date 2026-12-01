@@ -148,6 +148,12 @@ export default function App() {
         setAddingCrop(false);
     }
 
+    const handleDeleteCrop = (id) => {
+        const newCrops = crops.filter((c) => c.id != id);
+        setCrops(newCrops);
+        updatePreviews(newCrops);
+    }
+
     return <Paper elevation={3}>
       <CropToolbar onLoadFile={handleLoadFile} onNewCrop={handleAddCrop}/>
       <Divider />
@@ -180,6 +186,7 @@ export default function App() {
                     onSelect={() => selectCrop(c.id)}
                     onHighlight={() => handleMouseEnter(c.id)}
                     onUnhighlight={() => handleMouseLeave(c.id)}
+                    onDelete={(e) => { e.stopPropagation(); handleDeleteCrop(c.id);}}
                     />
             )}
           </List>

@@ -25,13 +25,13 @@ export function NewCropLayer({onNewCrop}) {
             [newX, newY] = [startX + newW/2, startY + newH/2];
             setBox(new Box(newX, newY, newW, newH, 0));
         },
-        (mx, my) => {
+        () => {
             onNewCrop && onNewCrop(new Crop(new Box(newX, newY, newW, newH, 0)));
         });
     }
     
     return <>
-        <rect x={0} y={0} width="100%" height="100%" fill="#FFFFFF10" onMouseDown={handleAddCropMouseDown} />
+        <rect x={0} y={0} width="100%" height="100%" fill="#F0F0F040" onMouseDown={handleAddCropMouseDown} />
         {box && <Frame 
             x={box.x}
             y={box.y}
