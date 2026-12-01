@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState, useRef } from 'react';
 import { Frame } from './Frame';
+import { NewCropLayer } from './NewCropLayer';
 import styles from './Editor.module.css';
 
 import Paper from '@mui/material/Paper';
@@ -9,7 +10,7 @@ import { ViewTransformContext, CursorStateContext, SelectionContext, viewToWorld
 import { handleDrag } from './drag';
 
 
-export function Editor ({width, height, imgUrl, crops=[], onCropTransform, onEndTransform }) {
+export function Editor ({width, height, imgUrl, crops=[], onCropTransform, onEndTransform, onNewCrop, addingCrop=false }) {
 
     const paperRef = useRef();
     const [cursorIcon, setCursorIcon] = useState("");
@@ -76,7 +77,7 @@ export function Editor ({width, height, imgUrl, crops=[], onCropTransform, onEnd
     };
 
     const handleMouseMove = (e) => {
-        setCursorXY({
+        if (cursorIcon) setCursorXY({
             x: e.nativeEvent.offsetX,
             y: e.nativeEvent.offsetY,
         });
@@ -109,7 +110,7 @@ export function Editor ({width, height, imgUrl, crops=[], onCropTransform, onEnd
                 { (imgUrl) && <image href={imgUrl} style={{pointerEvents: "none"}}/> }
                 </g>
 
-                <ViewTransformContext value={viewTransform} >
+                <ViewTransformContext value={{viewTransform, setViewTransform}} >
                         { crops.map(b => <Frame
                             key={b.id}
                             x={b.box.x}
@@ -123,6 +124,7 @@ export function Editor ({width, height, imgUrl, crops=[], onCropTransform, onEnd
                             onTransform={(newX, newY, newW, newH, newAngle) => onCropTransform(newX, newY, newW, newH, newAngle, b.id)}
                             onEndTransform={() => onEndTransform(b.id)}
                             />)}
+                    {addingCrop && <NewCropLayer onNewCrop={onNewCrop}/>}
                 </ViewTransformContext>
                 {(cursorIcon) && <image
                     transform={`translate(${cursorXY.x}, ${cursorXY.y}) rotate(${cursorAngle}) translate(-12, -12)`}

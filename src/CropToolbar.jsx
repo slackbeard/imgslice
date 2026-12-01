@@ -18,7 +18,7 @@ const VisuallyHiddenInput = styled('input')({
   width: 1,
 });
 
-export default function CropToolbar({onLoadFile}) {
+export default function CropToolbar({onLoadFile, onNewCrop}) {
 
     return <Toolbar>
             <Button
@@ -29,7 +29,7 @@ export default function CropToolbar({onLoadFile}) {
         <VisuallyHiddenInput type="file" onChange={onLoadFile} />
         </Button>
         <Tooltip title="New crop">
-            <IconButton color="primary" aria-label="New crop">
+            <IconButton color="primary" aria-label="New crop" onClick={onNewCrop}>
                 <WallpaperOutlinedIcon />
             </IconButton>
         </Tooltip>

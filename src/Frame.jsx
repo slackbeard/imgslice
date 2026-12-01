@@ -56,7 +56,7 @@ export function CornerHandle({x, y, r=5, angle=0, onMouseDown}) {
 
 export function Frame ({x, y, w, h, angle=0, selected, highlighted, onSelect, onTransform, onEndTransform}) {
 
-    const viewTransform = useContext(ViewTransformContext);
+    const {viewTransform} = useContext(ViewTransformContext);
     const { setCursorAngle, setCursorIcon } = useContext(CursorStateContext);
     const [isDragging, setIsDragging] = useState(false);
 

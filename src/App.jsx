@@ -32,6 +32,8 @@ export default function App() {
     const [selectedId, setSelectedId] = useState(-1);
     const [viewTransform, setViewTransform] = useState({x: 0, y: 0, scale: 1});
 
+    const [addingCrop, setAddingCrop] = useState(false);
+
     const handleLoadFile = (e) => {
         (async () => {
             const file = e.target.files[0];
@@ -136,14 +138,33 @@ export default function App() {
 
     }
 
+    const handleAddCrop = () => {
+        setAddingCrop(true);
+    }
+    const handleNewCrop = (newCrop) => {
+        const newCrops = [...crops, newCrop];
+        setCrops(newCrops);
+        updatePreviews(newCrops);
+        setAddingCrop(false);
+    }
+
     return <Paper elevation={3}>
-      <CropToolbar onLoadFile={handleLoadFile}/>
+      <CropToolbar onLoadFile={handleLoadFile} onNewCrop={handleAddCrop}/>
       <Divider />
 
       <Stack direction="row" sx={{backgroundColor: "#f0f0f0"}}>
         <ViewTransformContext value={{viewTransform, setViewTransform}} >
             <SelectionContext value={{selectedId: selectedId, setSelectedId: selectCrop}} >
-                <Editor width={EDITOR_WIDTH} height={EDITOR_HEIGHT} imgUrl={imgUrl} crops={crops} onCropTransform={handleTransform} onEndTransform={handleEndTransform}/> 
+                <Editor
+                    width={EDITOR_WIDTH}
+                    height={EDITOR_HEIGHT}
+                    imgUrl={imgUrl}
+                    crops={crops}
+                    onCropTransform={handleTransform}
+                    onEndTransform={handleEndTransform}
+                    onNewCrop={handleNewCrop}
+                    addingCrop={addingCrop}
+                    /> 
             </SelectionContext>
         </ViewTransformContext>
 
