@@ -23,6 +23,12 @@ export function NewCropLayer({onNewCrop}) {
             newW = wx - startX;
             newH = wy - startY;
             [newX, newY] = [startX + newW/2, startY + newH/2];
+            if (newW < 0) {
+                newW = -newW;
+            }
+            if (newH < 0) {
+                newH = -newH;
+            }
             setBox(new Box(newX, newY, newW, newH, 0));
         },
         () => {

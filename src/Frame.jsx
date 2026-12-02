@@ -3,9 +3,9 @@ import styles from './Frame.module.css';
 import { ViewTransformContext, CursorStateContext, viewToWorld, worldToView } from './Contexts';
 import { handleDrag } from './drag';
 
-const MOVING_ICON = "/cursors/moving.svg";
-const ROTATING_ICON = "/cursors/rotating.svg";
-const RESIZING_ICON = "/cursors/resizing.svg";
+const MOVING_ICON = "./cursors/moving.svg";
+const ROTATING_ICON = "./cursors/rotating.svg";
+const RESIZING_ICON = "./cursors/resizing.svg";
 
 export function CornerHandle({x, y, r=5, angle=0, onMouseDown}) {
     return <>

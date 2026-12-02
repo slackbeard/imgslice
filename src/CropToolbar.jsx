@@ -18,7 +18,7 @@ const VisuallyHiddenInput = styled('input')({
   width: 1,
 });
 
-export default function CropToolbar({onLoadFile, onNewCrop}) {
+export default function CropToolbar({onLoadFile, onNewCrop, onDeleteCrop}) {
 
     return <Toolbar>
             <Button
@@ -34,7 +34,7 @@ export default function CropToolbar({onLoadFile, onNewCrop}) {
             </IconButton>
         </Tooltip>
 
-            <IconButton aria-label="open" color="primary">
+            <IconButton aria-label="open" color="primary" onClick={onDeleteCrop}>
                 <RemoveCircleIcon />
             </IconButton>
         </Toolbar>

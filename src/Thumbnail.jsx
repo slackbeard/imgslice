@@ -12,21 +12,16 @@ export function Thumbnail({crop, sourceImg, width=120, height=80, selected, onSe
         (async () => {
             if (!sourceImg) return;
             
-            const maxH = height;
-            const maxW = crop.box.w * (maxH / crop.box.h);
-
-            const offscreenCanvas = new OffscreenCanvas(Math.floor(maxW), Math.floor(maxH));
+            const offscreenCanvas = new OffscreenCanvas(crop.box.w, crop.box.h);
             const ctx = offscreenCanvas.getContext('2d');
 
             ctx.fillStyle = "#FFF";
-            ctx.fillRect(0, 0, maxW, maxH);
+            ctx.fillRect(0, 0, crop.box.w, crop.box.h);
 
-            const scale = 1.0 / (maxH / crop.box.h);
             ctx.resetTransform();
             ctx.translate(crop.box.x, crop.box.y);
             ctx.rotate(crop.box.angle * (Math.PI / 180));
             ctx.translate(-crop.box.w/2.0, -crop.box.h/2.0);
-            ctx.scale(scale, scale);
             const matrix = ctx.getTransform();
             matrix.invertSelf();
             ctx.setTransform(matrix);
@@ -38,6 +33,7 @@ export function Thumbnail({crop, sourceImg, width=120, height=80, selected, onSe
 
         })();
     }, [crop, sourceImg]);
+
     
     return <ListItemButton
                 disableRipple
@@ -51,9 +47,11 @@ export function Thumbnail({crop, sourceImg, width=120, height=80, selected, onSe
                 <img src={previewImg} style={{width: "100%", height: "100%", objectFit: "contain"}} />
             </div>
             <Tooltip title="Download image">
+                <a download="image" href={previewImg} >
                 <IconButton color="primary" aria-label="Download image">
                     <FileDownloadIcon />
                 </IconButton>
+                </a>
             </Tooltip>
             <Tooltip title="Remove">
               <IconButton aria-label="Remove" color="primary" onClick={onDelete}>

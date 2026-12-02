@@ -76,7 +76,11 @@ export default function App() {
 
         (async () => {
             console.log(`Loading model...`);
-            setModel(await createSegmenter());
+            const newModel = await createSegmenter();
+            console.log(`warming up model...`);
+            await newModel.predict(new Image(100, 100), debugCanvasRef.current);
+            setModel(newModel);
+
             const newCrops = [
                 new Crop(new Box(300, 400, 90, 20, 10)),
                 new Crop(new Box(350, 400, 90, 20, 20)),
@@ -142,7 +146,9 @@ export default function App() {
         setAddingCrop(true);
     }
     const handleNewCrop = (newCrop) => {
+        setSelectedId(newCrop.id);
         const newCrops = [...crops, newCrop];
+
         setCrops(newCrops);
         updatePreviews(newCrops);
         setAddingCrop(false);
@@ -155,12 +161,13 @@ export default function App() {
     }
 
     return <Paper elevation={3}>
-      <CropToolbar onLoadFile={handleLoadFile} onNewCrop={handleAddCrop}/>
+      <CropToolbar onLoadFile={handleLoadFile} onNewCrop={handleAddCrop} onDeleteCrop={() => handleDeleteCrop(selectedId)}/>
       <Divider />
 
       <Stack direction="row" sx={{backgroundColor: "#f0f0f0"}}>
         <ViewTransformContext value={{viewTransform, setViewTransform}} >
             <SelectionContext value={{selectedId: selectedId, setSelectedId: selectCrop}} >
+                {model?
                 <Editor
                     width={EDITOR_WIDTH}
                     height={EDITOR_HEIGHT}
@@ -171,6 +178,8 @@ export default function App() {
                     onNewCrop={handleNewCrop}
                     addingCrop={addingCrop}
                     /> 
+                    :"Loading..."
+                }
             </SelectionContext>
         </ViewTransformContext>
 
