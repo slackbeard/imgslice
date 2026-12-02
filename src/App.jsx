@@ -54,7 +54,7 @@ export default function App() {
 
     useEffect(() => {
         (async () => {
-            if (model && debugCanvasRef.current) {
+            if (model) {
                 const boxes = await model.predict(sourceImg, debugCanvasRef.current);
                 const newCrops = boxes.map(b =>  new Crop(b));
                 setCrops(newCrops);
@@ -103,6 +103,21 @@ export default function App() {
             }
             return c;
         }));
+    }
+
+    const handleTransformAndPreview = (x, y, w, h, angle, id) => {
+        const newCrops = crops.map((c) => {
+            if (c.id == id) {
+                c.box.x = x;
+                c.box.y = y;
+                c.box.w = w;
+                c.box.h = h;
+                c.box.angle = angle;
+            }
+            return c;
+        });
+        setCrops(newCrops);
+        updatePreviews(newCrops);
     }
 
     const handleEndTransform = (id) => {
@@ -196,12 +211,13 @@ export default function App() {
                     onHighlight={() => handleMouseEnter(c.id)}
                     onUnhighlight={() => handleMouseLeave(c.id)}
                     onDelete={(e) => { e.stopPropagation(); handleDeleteCrop(c.id);}}
+                    onCropTransform={handleTransformAndPreview}
                     />
             )}
           </List>
         </Paper>
       </Stack>
-      <canvas ref={debugCanvasRef} width={320} height={480} style={{width: 320, height: 480, borderWidth: "1px", borderColor: "black", borderStyle: "solid" }} />
+      {/* <canvas ref={debugCanvasRef} width={320} height={480} style={{width: 320, height: 480, borderWidth: "1px", borderColor: "black", borderStyle: "solid" }} /> */}
     </Paper>
     
 }

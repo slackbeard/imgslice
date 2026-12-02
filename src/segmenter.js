@@ -63,7 +63,7 @@ export class Segmenter {
         debugCtx?.drawImage(predBmp, 0, 0);
 
         const srcm = cv.imread(offscreenCanvas);
-        cv.imshow(debugCanvas, srcm); 
+        debugCanvas && cv.imshow(debugCanvas, srcm); 
         const dstm = new cv.Mat();
 
         // convert from 4 channel to 1 channel:
@@ -81,7 +81,7 @@ export class Segmenter {
 
         cv.cvtColor(dstm, dstm, cv.COLOR_GRAY2RGBA);
         cv.drawContours(dstm, contours, contourId, new cv.Scalar(255, 10, 10, 255), 1, cv.LINE_8, hierarchy, 100);
-        cv.imshow(debugCanvas, dstm); 
+        debugCanvas && cv.imshow(debugCanvas, dstm); 
 
         const MIN_RECT_AREA=500;
 
@@ -111,8 +111,8 @@ export class Segmenter {
                 cv.line(dstm, rectPoints[i], rectPoints[j], new cv.Scalar(0, 255, 0, 255), 2, cv.LINE_AA, 0);
             }
         }
-        cv.imshow(debugCanvas, dstm); 
-        cv.imshow(debugCanvas, srcm); 
+        debugCanvas && cv.imshow(debugCanvas, dstm); 
+        debugCanvas && cv.imshow(debugCanvas, srcm); 
 
         return newBoxes;
         

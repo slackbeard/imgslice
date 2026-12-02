@@ -2,7 +2,7 @@ import Toolbar from '@mui/material/Toolbar';
 import Tooltip from '@mui/material/Tooltip';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
-import WallpaperOutlinedIcon from '@mui/icons-material/WallpaperOutlined';
+import CropIcon from '@mui/icons-material/Crop';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import RemoveCircleIcon from '@mui/icons-material/RemoveCircle';
 import { styled } from '@mui/material/styles';
@@ -30,12 +30,14 @@ export default function CropToolbar({onLoadFile, onNewCrop, onDeleteCrop}) {
         </Button>
         <Tooltip title="New crop">
             <IconButton color="primary" aria-label="New crop" onClick={onNewCrop}>
-                <WallpaperOutlinedIcon />
+                <CropIcon />
             </IconButton>
         </Tooltip>
 
+        <Tooltip title="Remove crop">
             <IconButton aria-label="open" color="primary" onClick={onDeleteCrop}>
                 <RemoveCircleIcon />
             </IconButton>
+        </Tooltip>
         </Toolbar>
 }
