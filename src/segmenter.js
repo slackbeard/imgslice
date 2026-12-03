@@ -3,6 +3,7 @@ import * as tf from '@tensorflow/tfjs'
 
 export async function createSegmenter() {
     const MODEL_URL='model/tfjs_model/model.json';
+    tf.enableProdMode();
     // console.log("LOADING MODEL")
     const loadedModel = await tf.loadLayersModel(MODEL_URL);
     return new Segmenter(loadedModel);

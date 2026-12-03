@@ -13,8 +13,9 @@ import { useRef, useState, useEffect } from 'react';
 
 import { createSegmenter } from './segmenter.js';
 
-import { ViewTransformContext, SelectionContext } from './Contexts';
+import { ViewTransformContext, SelectionContext, ReadyContext } from './Contexts';
 import { Crop } from './crop.js';
+import styles from './App.module.css';
 
 const EDITOR_WIDTH=768;
 const EDITOR_HEIGHT=1024;
@@ -23,6 +24,8 @@ export default function App() {
 
     const debugCanvasRef = useRef();
     const [model, setModel] = useState();
+    const [ready, setReady] = useState(false);
+
     const [sourceImg, setSourceImg] = useState();
     const [imgUrl, setImgUrl] = useState("");
     const [crops, setCrops] = useState([]);
@@ -80,6 +83,7 @@ export default function App() {
             console.log(`warming up model...`);
             await newModel.predict(new Image(100, 100), debugCanvasRef.current);
             setModel(newModel);
+            setReady(true);
 
             const newCrops = [
                 new Crop(new Box(300, 400, 90, 20, 10)),
@@ -176,13 +180,19 @@ export default function App() {
     }
 
     return <Paper elevation={3}>
-      <CropToolbar onLoadFile={handleLoadFile} onNewCrop={handleAddCrop} onDeleteCrop={() => handleDeleteCrop(selectedId)}/>
+      <CropToolbar
+      onLoadFile={handleLoadFile}
+      onNewCrop={handleAddCrop}
+      onDeleteCrop={() => handleDeleteCrop(selectedId)}
+      enabled={ready}
+      selectedId={selectedId}
+      />
       <Divider />
 
       <Stack direction="row" sx={{backgroundColor: "#f0f0f0"}}>
+        <div style={{position: "relative"}} >
         <ViewTransformContext value={{viewTransform, setViewTransform}} >
             <SelectionContext value={{selectedId: selectedId, setSelectedId: selectCrop}} >
-                {model?
                 <Editor
                     width={EDITOR_WIDTH}
                     height={EDITOR_HEIGHT}
@@ -193,10 +203,10 @@ export default function App() {
                     onNewCrop={handleNewCrop}
                     addingCrop={addingCrop}
                     /> 
-                    :"Loading..."
-                }
+                    {!ready && <div className={styles.loadingContainer}>Loading model...</div> }
             </SelectionContext>
         </ViewTransformContext>
+        </div>
 
         <Paper square elevation={3} sx={{width:"100%"}}>
            <List component="nav">

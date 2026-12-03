@@ -18,10 +18,11 @@ const VisuallyHiddenInput = styled('input')({
   width: 1,
 });
 
-export default function CropToolbar({onLoadFile, onNewCrop, onDeleteCrop}) {
+export default function CropToolbar({onLoadFile, onNewCrop, onDeleteCrop, enabled, selectedId}) {
 
     return <Toolbar>
             <Button
+            disabled={!enabled}
         component="label"
         variant="contained"
         startIcon={<CloudUploadIcon />}>
@@ -29,13 +30,13 @@ export default function CropToolbar({onLoadFile, onNewCrop, onDeleteCrop}) {
         <VisuallyHiddenInput type="file" onChange={onLoadFile} />
         </Button>
         <Tooltip title="New crop">
-            <IconButton color="primary" aria-label="New crop" onClick={onNewCrop}>
+            <IconButton disabled={!enabled} color="primary" aria-label="New crop" onClick={onNewCrop}>
                 <CropIcon />
             </IconButton>
         </Tooltip>
 
         <Tooltip title="Remove crop">
-            <IconButton aria-label="open" color="primary" onClick={onDeleteCrop}>
+            <IconButton disabled={!enabled || (selectedId < 0)} aria-label="open" color="primary" onClick={onDeleteCrop}>
                 <RemoveCircleIcon />
             </IconButton>
         </Tooltip>
