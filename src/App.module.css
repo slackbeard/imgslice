@@ -5,8 +5,9 @@
     width: 100%;
     height: 100%;
     display: flex;
-    justify-content: center;
-    color: #909090;
+    justify-content: flex-start;
+        flex-direction: column;
+        color: #80808080;
     font-weight: bold;
-    font-size: 40px;
+    font-size: 30px;
 }

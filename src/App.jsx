@@ -9,6 +9,7 @@ import ListSubheader from '@mui/material/ListSubheader';
 import Divider from '@mui/material/Divider';
 import Paper from '@mui/material/Paper';
 import CropToolbar from './CropToolbar.jsx'
+import LoadingScreen from './LoadingScreen';
 import { useRef, useState, useEffect } from 'react';
 
 import { createSegmenter } from './segmenter.js';
@@ -85,12 +86,6 @@ export default function App() {
             setModel(newModel);
             setReady(true);
 
-            const newCrops = [
-                new Crop(new Box(300, 400, 90, 20, 10)),
-                new Crop(new Box(350, 400, 90, 20, 20)),
-            ];
-            setCrops(newCrops);
-            updatePreviews(newCrops);
         })();
 
     }, []);
@@ -203,7 +198,13 @@ export default function App() {
                     onNewCrop={handleNewCrop}
                     addingCrop={addingCrop}
                     /> 
-                    {!ready && <div className={styles.loadingContainer}>Loading model...</div> }
+                    {!ready && <div className={styles.loadingContainer}>
+                            <div>
+                            <LoadingScreen />
+                            </div>
+                            Loading...
+                        </div> 
+                    }
             </SelectionContext>
         </ViewTransformContext>
         </div>
