@@ -17,7 +17,8 @@
     "@mui/material": "^9.5.0",
     "@tensorflow/tfjs": "^4.22.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "react-dropzone": "^19.3.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -16,6 +16,9 @@ import { createSegmenter } from './segmenter.js';
 
 import { ViewTransformContext, SelectionContext, ReadyContext } from './Contexts';
 import { Crop } from './crop.js';
+
+import {useDropzone} from "react-dropzone";
+
 import styles from './App.module.css';
 
 const EDITOR_WIDTH=768;
@@ -38,17 +41,18 @@ export default function App() {
 
     const [addingCrop, setAddingCrop] = useState(false);
 
-    const handleLoadFile = (e) => {
+    const loadFiles = (files) => {
         (async () => {
-            const file = e.target.files[0];
+            const file = files[0];
             console.log(`loading file ${file}`);
 
             const img = await window.createImageBitmap(file);
             setSourceImg(img);
             setImgUrl(URL.createObjectURL(file));
-
         })();
     };
+    const {getRootProps, getInputProps} = useDropzone({ onDrop: loadFiles });
+    const handleLoadFile = (e) => { loadFiles(e.target.files); };
 
     const updatePreviews = (c) => {
         const newCrops = c.map(c => new Crop(c.box, c.id, c.highlighted));
@@ -198,13 +202,16 @@ export default function App() {
                     onNewCrop={handleNewCrop}
                     addingCrop={addingCrop}
                     /> 
-                    {!ready && <div className={styles.loadingContainer}>
+                    {!ready? <div className={styles.loadingContainer}>
                             <div>
                             <LoadingScreen />
                             </div>
                             Loading...
                         </div> 
-                    }
+                    :(!imgUrl && <div {...getRootProps()} className={styles.loadingContainer} style={{cursor:"pointer"}}>
+                        <input {...getInputProps()} />
+                        <p>Drop files here or click to upload</p>
+                    </div>)}
             </SelectionContext>
         </ViewTransformContext>
         </div>
