@@ -9,10 +9,12 @@
 
 .frame:hover, .highlighted {
     fill: #ffc40040;
+    cursor: pointer;
 }
 
 .frame.selected:hover {
     fill: #ffc40018;
+    cursor: none;
     }
     
     .control {

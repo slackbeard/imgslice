@@ -1,13 +1,27 @@
+.header {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+}
+
+.header>ul,
+.header>h1,
+.header>h2 {
+    text-align: left;
+    color: #40494d;
+}
 .loadingContainer {
     position: absolute;
     left: 0px;
-    top: 100px;
+    top: 0px;
+        padding-top: 100px;
     width: 100%;
     height: 100%;
     display: flex;
     justify-content: flex-start;
-        flex-direction: column;
-        color: #80808080;
+    flex-direction: column;
+    color: #808080e0;
+        background-color: #F0F0F0C0;
     font-weight: bold;
     font-size: 30px;
 }

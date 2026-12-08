@@ -1,3 +1,4 @@
+import { RectangleTwoTone } from '@mui/icons-material';
 import { Box } from './geometry.js';
 import * as tf from '@tensorflow/tfjs'
 
@@ -95,6 +96,22 @@ export class Segmenter {
             if (area < MIN_RECT_AREA) continue; 
 
             const rect = cv.minAreaRect(contour);
+            const absAngle = (Math.abs(rect.angle) + 360) % 360;
+            if (absAngle < 315) {
+                if (absAngle > 225) {
+                    rect.angle = absAngle - 270;
+                    const tmpW = rect.size.width;
+                    rect.size.width = rect.size.height;
+                    rect.size.height = tmpW;
+                } else if (absAngle > 135) {
+                    rect.angle = absAngle - 180;
+                } else if (absAngle > 45) {
+                    rect.angle = absAngle - 90;
+                    const tmpW = rect.size.width;
+                    rect.size.width = rect.size.height;
+                    rect.size.height = tmpW;
+                }
+            }
             rect.size.width += 20;
             rect.size.height += 20;
             

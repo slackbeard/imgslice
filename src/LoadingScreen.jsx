@@ -21,7 +21,7 @@ export default function LoadingScreen({width=100, height=100}) {
             </circle>
             </g>
         </mask>
-        <circle cx={0} cy={0} r={width/2-10} stroke="#80808080" fill="none" strokeWidth={20} mask="url(#hole)" strokeDasharray="1 1 1 1 1 1" pathLength={18} />
+        <circle cx={0} cy={0} r={width/2-10} stroke="#808080E0" fill="none" strokeWidth={20} mask="url(#hole)" strokeDasharray="1 1 1 1 1 1" pathLength={18} />
 
         </svg>
     </>

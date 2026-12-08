@@ -9,26 +9,25 @@ import { styled } from '@mui/material/styles';
 
 const VisuallyHiddenInput = styled('input')({
   clipPath: 'inset(50%)',
-  height: 1,
+  height: '100%',
   overflow: 'hidden',
   position: 'absolute',
   bottom: 0,
   left: 0,
   whiteSpace: 'nowrap',
-  width: 1,
+  width: '100%',
 });
 
 export default function CropToolbar({onLoadFile, onNewCrop, onDeleteCrop, enabled, selectedId}) {
 
     return <Toolbar>
-            <Button
-            disabled={!enabled}
-        component="label"
-        variant="contained"
-        startIcon={<CloudUploadIcon />}>
-            Upload File
-        <VisuallyHiddenInput type="file" onChange={onLoadFile} />
-        </Button>
+        <Tooltip title="Upload file">
+            <IconButton component="label" color="primary" aria-label="Upload file">
+                <CloudUploadIcon />
+                <VisuallyHiddenInput type="file" onChange={onLoadFile} />
+            </IconButton>
+        </Tooltip>
+
         <Tooltip title="New crop">
             <IconButton disabled={!enabled} color="primary" aria-label="New crop" onClick={onNewCrop}>
                 <CropIcon />

@@ -22,7 +22,7 @@ import {useDropzone} from "react-dropzone";
 import styles from './App.module.css';
 
 const EDITOR_WIDTH=768;
-const EDITOR_HEIGHT=1024;
+const EDITOR_HEIGHT=768;
 
 export default function App() {
 
@@ -45,6 +45,7 @@ export default function App() {
         (async () => {
             const file = files[0];
             console.log(`loading file ${file}`);
+            setReady(false);
 
             const img = await window.createImageBitmap(file);
             setSourceImg(img);
@@ -67,14 +68,13 @@ export default function App() {
                 const newCrops = boxes.map(b =>  new Crop(b));
                 setCrops(newCrops);
                 updatePreviews(newCrops);
+                setReady(true);
 
-                if (sourceImg.width > EDITOR_WIDTH) {
-                    setViewTransform({
-                        x: 0,
-                        y: 0,
-                        scale: EDITOR_WIDTH / sourceImg.width
-                    })
-                }
+                setViewTransform({
+                    x: 0,
+                    y: 0,
+                    scale: EDITOR_WIDTH / sourceImg.width
+                })
             }
         })();
 
@@ -179,6 +179,16 @@ export default function App() {
     }
 
     return <Paper elevation={3}>
+        <div className={styles.header}>
+        <h1>Photo Cropper</h1>
+        <h2>Instructions:</h2>
+            <ul>
+                <li>Upload a file - the app will try to automatically detect photos and crop them.</li>
+                <li>Select a crop and and use the resize/rotate/move controls to adjust it as needed.</li>
+                <li>Use the New Crop button to add create new crops as needed.</li>
+                <li>Download cropped photos from the list on the right.</li>
+            </ul>
+            </div>
       <CropToolbar
       onLoadFile={handleLoadFile}
       onNewCrop={handleAddCrop}
@@ -202,7 +212,7 @@ export default function App() {
                     onNewCrop={handleNewCrop}
                     addingCrop={addingCrop}
                     /> 
-                    {!ready? <div className={styles.loadingContainer}>
+                    {!ready ? <div className={styles.loadingContainer}>
                             <div>
                             <LoadingScreen />
                             </div>
@@ -218,7 +228,7 @@ export default function App() {
 
         <Paper square elevation={3} sx={{width:"100%"}}>
            <List component="nav">
-            <ListSubheader>Crops</ListSubheader>
+            <ListSubheader><b>Crops</b></ListSubheader>
             {previewCrops.map(c => 
                 <Thumbnail
                     key={c.id}
