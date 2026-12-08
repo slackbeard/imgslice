@@ -1,16 +1,22 @@
-# React + Vite
+# Photo Cropper
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Automatically crop photos from a scan sheet of multiple photos.
+![screenshot](./screenshot.png)
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+To run the dev server locally:
+`npm run dev`
 
-## React Compiler
+## Build
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+To build for production:
+` npm run build `
 
-## Expanding the ESLint configuration
+## How it works
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The app uses a trained U-net neural network model to segment the photos from the background, even if the photos overlap to a small extent. This produces a black-and-white segmentation mask where white represents a photo and black represents the background.
+
+The segmentation mask is then analyzed with OpenCV to find contours and filter out noise. Finally, OpenCV finds the minimum oriented rectangle for each contour and uses these rectangles to crop individual photos.
+
+The cropped photos can be resized, rotated and moved using the UI controls. This interface was built using React and SVG for the UI.
