@@ -181,14 +181,17 @@ export default function App() {
     return <Paper elevation={3}>
         <div className={styles.header}>
         <h1>Photo Cropper</h1>
-        <h2>Instructions:</h2>
-            <ul>
-                <li>Upload a file - the app will try to automatically detect photos and crop them.</li>
-                <li>Select a crop and and use the resize/rotate/move controls to adjust it as needed.</li>
-                <li>Use the New Crop button to add create new crops as needed.</li>
-                <li>Download cropped photos from the list on the right.</li>
-            </ul>
-            </div>
+        <div className={styles.instructions}>
+            <h2>Upload</h2>
+            <p>Upload a file and the app will try to automatically detect photos and crop them.</p>
+            <h2>Adjust</h2>
+            <p>Select a crop and and use the resize/rotate/move controls to adjust it as needed.</p>
+            <h2>Add crops</h2>
+            <p>Click the New Crop button to add create new crops as needed.</p>
+            <h2>Download</h2>
+            <p>Download cropped photos from the list on the right.</p>
+        </div>
+        </div>
       <CropToolbar
       onLoadFile={handleLoadFile}
       onNewCrop={handleAddCrop}

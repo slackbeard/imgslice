@@ -3,12 +3,12 @@
     align-items: center;
     flex-direction: column;
 }
-
-.header>ul,
-.header>h1,
-.header>h2 {
+.instructions {
     text-align: left;
     color: #40494d;
+}
+.instructions>p {
+    margin: 10px;
 }
 .loadingContainer {
     position: absolute;
