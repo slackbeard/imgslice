@@ -181,6 +181,9 @@ export default function App() {
     return <Paper elevation={3}>
         <div className={styles.header}>
         <h1>Photo Cropper</h1>
+        <div>
+        <a href="https://github.com/slackbeard/imgslice"><img src="GitHub_Invertocat_Black.png" width={16} height={16} style={{marginRight:"10px"}}/> Source code</a>
+        </div>
         <div className={styles.instructions}>
             <h2>Upload</h2>
             <p>Upload a file and the app will try to automatically detect photos and crop them.</p>
