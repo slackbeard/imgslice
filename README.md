@@ -1,6 +1,9 @@
 # Photo Cropper
+[Source code](https://github.com/slackbeard/imgslice)
 
 Automatically crop photos from a scan sheet of multiple photos.
+
+Example:
 ![screenshot](./screenshot.png)
 
 ## Development
